@@ -6,19 +6,21 @@
     <title>QR Scanner - Apna Wi-Fi</title>
     <meta http-equiv="pragma" content="no-cache">
     <meta http-equiv="expires" content="-1">
-	<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="icon" href="favicon.png" type="image/x-icon">
-    
-    <!-- Local Saved html5-qrcode Script -->
+    <meta name="theme-color" content="#14b8a6">
+
+    <!-- Local Saved html5-qrcode Script (keep html5-qrcode.min.js as-is) -->
     <script src="./html5-qrcode.min.js" type="text/javascript"></script>
     <style>
         :root {
-            --primary: #0ea5e9;
-            --primary-hover: #0284c7;
-            --bg-color: #f0fdfa;
+            --primary: #14b8a6;
+            --primary-hover: #0d9488;
             --text-main: #1e293b;
+            --text-light: #64748b;
             --white: #ffffff;
             --success: #10b981;
+            --error: #ef4444;
         }
         * {
             margin: 0;
@@ -27,157 +29,500 @@
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
         body {
-            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            background: linear-gradient(135deg, #0f172a 0%, #134e4a 50%, #042f2e 100%);
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             padding: 1rem;
+            color: var(--text-main);
         }
         .scanner-box {
-            background: var(--white);
-            padding: 2rem;
-            border-radius: 16px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 1.8rem 1.5rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 30px rgba(20, 184, 166, 0.18);
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .brand-pill {
+            display: inline-block;
+            background: #f0fdfa;
+            color: #0f766e;
+            border: 1px solid #99f6e4;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            margin-bottom: 0.65rem;
+            letter-spacing: 0.4px;
         }
         h2 {
             color: var(--text-main);
-            margin-bottom: 0.5rem;
-            font-size: 1.5rem;
+            margin-bottom: 0.35rem;
+            font-size: 1.55rem;
+            font-weight: 800;
         }
-        p {
-            color: #64748b;
-            font-size: 0.9rem;
-            margin-bottom: 1.5rem;
+        .subtitle {
+            color: var(--text-light);
+            font-size: 0.88rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.35;
+        }
+        .reader-wrap {
+            position: relative;
+            display: block;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0f172a;
+            border: 2px solid var(--primary);
+            margin-bottom: 1rem;
+            min-height: 250px;
         }
         #qr-reader {
             width: 100%;
-            margin-bottom: 1.5rem;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 2px solid var(--primary);
-            display: none;
+        }
+        #qr-reader video {
+            border-radius: 14px;
+        }
+        .camera-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 0.88rem;
+            padding: 1.5rem 1rem;
+            line-height: 1.5;
+            z-index: 2;
+        }
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 0.85rem;
         }
         .btn {
             width: 100%;
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
             color: var(--white);
             border: none;
-            padding: 1rem;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: bold;
+            padding: 0.92rem 1rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 800;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.25s;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(20, 184, 166, 0.3);
         }
         .btn:hover {
-            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(20, 184, 166, 0.45);
+        }
+        .btn-soft {
+            background: #f8fafc;
+            color: #0f766e;
+            border: 1.8px solid #14b8a6;
+            padding: 0.78rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-soft:hover {
+            background: #f0fdfa;
+        }
+        .btn-soft.active-torch {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #b45309;
+        }
+        .btn-soft:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
         .input-group {
-            margin-top: 1.5rem;
+            margin-top: 0.9rem;
             text-align: left;
         }
         .input-group label {
             display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+            font-weight: 700;
+            font-size: 0.82rem;
             color: #475569;
         }
         .input-group input {
             width: 100%;
-            padding: 0.85rem 1rem;
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
+            padding: 0.82rem 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
             outline: none;
             font-size: 1rem;
             text-align: center;
             letter-spacing: 2px;
-            font-weight: bold;
+            font-weight: 800;
             color: var(--success);
+            background: #f8fafc;
         }
-        .loading-text {
-            margin-top: 1rem;
-            font-weight: bold;
-            color: var(--success);
+        .status-text {
+            margin-top: 0.9rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.86rem;
             display: none;
+            line-height: 1.4;
+        }
+        .status-ok {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+        .status-err {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .status-info {
+            background: #f0fdfa;
+            color: #0f766e;
+            border: 1px solid #99f6e4;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 1.1rem;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #0f766e;
+            text-decoration: none;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .footer {
+            margin-top: 1rem;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
 
     <div class="scanner-box">
-        <h2>Scan Voucher QR Code</h2>
-        <p>Point your camera at the voucher QR code</p>
+        <div class="brand-pill">⚡ APNA WI-FI QR LOGIN</div>
+        <h2>Scan Voucher QR</h2>
+        <p class="subtitle">Voucher QR ko camera ke saamne rakhein ya gallery se photo chunein</p>
 
-        <!-- QR Camera Viewfinder -->
-        <div id="qr-reader"></div>
+        <div class="reader-wrap">
+            <div id="qr-reader"></div>
+            <div id="camera-placeholder" class="camera-placeholder">
+                <div>📷 Camera shuru ho raha hai...</div>
+                <div style="font-size: 0.78rem; margin-top: 4px;">Permission popup aaye toh <b>Allow</b> karein.</div>
+            </div>
+        </div>
 
-        <!-- Start Scanner Button -->
-        <button type="button" class="btn" id="start-qr-btn" onclick="startQR()">
-            <span style="font-size: 1.2rem;">📷</span> Open Camera to Scan
+        <button type="button" class="btn" id="start-qr-btn" onclick="startCamera()" style="display:none; margin-bottom: 0.8rem;">
+            <span>📷</span> Open Camera
         </button>
 
-        <!-- Result / Manual Input -->
+        <div class="action-row">
+            <button type="button" class="btn-soft" id="torch-btn" onclick="toggleTorch()" disabled>
+                🔦 Flash Off
+            </button>
+            <button type="button" class="btn-soft" onclick="document.getElementById('qr-file-input').click()">
+                🖼️ Gallery QR
+            </button>
+        </div>
+        <input type="file" id="qr-file-input" accept="image/*" style="display:none" onchange="scanFromGallery(event)">
+
         <div class="input-group">
-            <label for="scannedCode">Scanned Code</label>
+            <label for="scannedCode">Scanned Voucher Code</label>
             <input type="text" id="scannedCode" placeholder="Waiting for scan..." readonly>
         </div>
 
-        <div id="loadingText" class="loading-text">✅ Scanned! Logging in automatically...</div>
+        <div id="statusText" class="status-text"></div>
+
+        <a href="http://apnawifi.net/login" class="back-link">⬅️ Back to Apna Wi-Fi Login</a>
     </div>
 
+    <div class="footer">Powered by Apna Wi-Fi &copy; 2026</div>
+
     <script>
-        let html5QrcodeScanner = null;
+        var html5QrCode = null;
+        var isTorchOn = false;
+        var isRedirecting = false;
 
-        function startQR() {
-            document.getElementById('qr-reader').style.display = 'block';
-            document.getElementById('start-qr-btn').style.display = 'none';
-
-            html5QrcodeScanner = new Html5QrcodeScanner(
-                "qr-reader", { fps: 10, qrbox: 250 }, false);
-            
-            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        function setStatus(msg, type) {
+            var el = document.getElementById('statusText');
+            el.style.display = 'block';
+            el.className = 'status-text ' + (type === 'err' ? 'status-err' : (type === 'ok' ? 'status-ok' : 'status-info'));
+            el.innerText = msg;
         }
 
-        function onScanSuccess(decodedText, decodedResult) {
-    html5QrcodeScanner.clear();
-    document.getElementById('qr-reader').style.display = 'none';
-
-    let voucherCode = decodedText;
-    let voucherPass = decodedText; // Default: Agar sirf text hai toh username/pass same rahega
-
-    try {
-        let url = new URL(decodedText);
-        let user = url.searchParams.get("username");
-        let pass = url.searchParams.get("password");
-        
-        if (user) voucherCode = user;
-        if (pass) voucherPass = pass; // Agar URL mein password hai, toh use extract karega
-    } catch(e) {
-        // Agar QR mein URL nahi sirf plain text hai, toh error ignore karega
-    }
-
-    // Input box mein scanned code dikhana
-    document.getElementById('scannedCode').value = voucherCode;
-    document.getElementById('loadingText').style.display = 'block';
-
-    // Automatic redirect to MikroTik router login page
-    setTimeout(function() {
-        window.location.href = "http://apnawifi.net/login?username=" + encodeURIComponent(voucherCode) + "&password=" + encodeURIComponent(voucherPass);
-    }, 800);
-}
-
-        function onScanFailure(error) {
-            // Silent error handler during scanning
+        function showPlaceholder(htmlMsg) {
+            var ph = document.getElementById('camera-placeholder');
+            if (!ph) return;
+            ph.innerHTML = htmlMsg;
+            ph.style.display = 'flex';
         }
+
+        function hidePlaceholder() {
+            var ph = document.getElementById('camera-placeholder');
+            if (ph) ph.style.display = 'none';
+        }
+
+        function ensureScannerInstance() {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode('qr-reader', {
+                    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+                    verbose: false
+                });
+            }
+            return html5QrCode;
+        }
+
+        function playBeepAndVibrate() {
+            try {
+                if (navigator.vibrate) navigator.vibrate(100);
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    var ctx = new AudioCtx();
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = 1100;
+                    gain.gain.value = 0.08;
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    setTimeout(function() { osc.stop(); ctx.close(); }, 110);
+                }
+            } catch (e) {}
+        }
+
+        function checkTorchSupport() {
+            var torchBtn = document.getElementById('torch-btn');
+            if (!torchBtn || !html5QrCode) return;
+            try {
+                var caps = html5QrCode.getRunningTrackCameraCapabilities();
+                if (caps && caps.torchFeature && caps.torchFeature().isSupported()) {
+                    torchBtn.disabled = false;
+                    torchBtn.innerText = '🔦 Flash Off';
+                    return;
+                }
+            } catch (e) {}
+            torchBtn.disabled = true;
+            torchBtn.innerText = '🔦 No Flash';
+        }
+
+        function toggleTorch() {
+            var torchBtn = document.getElementById('torch-btn');
+            if (!html5QrCode || torchBtn.disabled) return;
+            try {
+                var caps = html5QrCode.getRunningTrackCameraCapabilities();
+                var torch = caps.torchFeature();
+                var nextState = !isTorchOn;
+                torch.apply(nextState).then(function() {
+                    isTorchOn = nextState;
+                    if (isTorchOn) {
+                        torchBtn.classList.add('active-torch');
+                        torchBtn.innerText = '🔦 Flash On';
+                    } else {
+                        torchBtn.classList.remove('active-torch');
+                        torchBtn.innerText = '🔦 Flash Off';
+                    }
+                }).catch(function() {
+                    setStatus('⚠️ Flash is device par support nahi ho raha.', 'err');
+                });
+            } catch (e) {}
+        }
+
+        function stopCameraSafely(callback) {
+            isTorchOn = false;
+            var torchBtn = document.getElementById('torch-btn');
+            if (torchBtn) {
+                torchBtn.classList.remove('active-torch');
+                torchBtn.disabled = true;
+                torchBtn.innerText = '🔦 Flash Off';
+            }
+
+            if (!html5QrCode) {
+                if (callback) callback();
+                return;
+            }
+
+            var isRunning = false;
+            try {
+                var st = html5QrCode.getState();
+                isRunning = (st === Html5QrcodeScannerState.SCANNING || st === Html5QrcodeScannerState.PAUSED);
+            } catch (e) {
+                isRunning = !!html5QrCode.isScanning;
+            }
+
+            if (isRunning) {
+                html5QrCode.stop().then(function() {
+                    try { html5QrCode.clear(); } catch (e) {}
+                    if (callback) callback();
+                }).catch(function() {
+                    try { html5QrCode.clear(); } catch (e) {}
+                    if (callback) callback();
+                });
+            } else {
+                try { html5QrCode.clear(); } catch (e) {}
+                if (callback) callback();
+            }
+        }
+
+        function getScanConfig() {
+            return {
+                fps: 12,
+                qrbox: function(viewfinderWidth, viewfinderHeight) {
+                    var minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                    var size = Math.min(240, Math.floor(minEdge * 0.72));
+                    size = Math.max(150, size);
+                    return { width: size, height: size };
+                },
+                aspectRatio: 1.0
+            };
+        }
+
+        function showCameraError() {
+            showPlaceholder('<div>⚠️ Camera access nahi mila.</div><div style="font-size:0.78rem; margin-top:4px;">Chrome mein kholein ya niche <b>Gallery QR</b> use karein.</div>');
+            var startBtn = document.getElementById('start-qr-btn');
+            if (startBtn) startBtn.style.display = 'flex';
+            setStatus('Camera start karne ke liye "Open Camera" dabayein ya Gallery QR chunein.', 'info');
+        }
+
+        function startCamera() {
+            if (isRedirecting) return;
+            var startBtn = document.getElementById('start-qr-btn');
+            showPlaceholder('<div>📷 Camera start ho raha hai...</div>');
+            if (startBtn) startBtn.style.display = 'none';
+            document.getElementById('statusText').style.display = 'none';
+
+            var scanner = ensureScannerInstance();
+            var config = getScanConfig();
+
+            scanner.start({ facingMode: 'environment' }, config, onScanSuccess, function() {})
+                .then(function() {
+                    hidePlaceholder();
+                    checkTorchSupport();
+                })
+                .catch(function() {
+                    Html5Qrcode.getCameras().then(function(devices) {
+                        if (devices && devices.length > 0) {
+                            var camId = devices[devices.length - 1].id;
+                            scanner.start(camId, config, onScanSuccess, function() {})
+                                .then(function() {
+                                    hidePlaceholder();
+                                    checkTorchSupport();
+                                })
+                                .catch(showCameraError);
+                        } else {
+                            showCameraError();
+                        }
+                    }).catch(showCameraError);
+                });
+        }
+
+        function scanFromGallery(event) {
+            var file = event.target.files && event.target.files[0];
+            if (!file) return;
+            event.target.value = '';
+            setStatus('🔍 Photo se QR padha ja raha hai...', 'info');
+            showPlaceholder('<div>🔍 Photo scan ho rahi hai...</div>');
+
+            stopCameraSafely(function() {
+                var scanner = ensureScannerInstance();
+                scanner.scanFile(file, false)
+                    .then(function(decodedText) {
+                        onScanSuccess(decodedText);
+                    })
+                    .catch(function() {
+                        showPlaceholder('<div>🖼️ Koi QR nahi mila.</div><div style="font-size:0.78rem; margin-top:4px;">Clear screenshot chunein ya camera se scan karein.</div>');
+                        setStatus('❌ Is photo mein clear QR code nahi mila. Dusri photo chunein ya camera se scan karein.', 'err');
+                        document.getElementById('start-qr-btn').style.display = 'flex';
+                    });
+            });
+        }
+
+        function extractCredentials(decodedText) {
+            var raw = (decodedText || '').trim();
+            if (!raw) return null;
+
+            if (/^(upi:|wifi:|mailto:|tel:|begin:vcard|matmsg:)/i.test(raw)) return null;
+
+            var code = '';
+            var pass = '';
+
+            if (/^https?:\/\//i.test(raw)) {
+                try {
+                    var parsed = new URL(raw);
+                    var u = parsed.searchParams.get('voucher') || parsed.searchParams.get('username') || parsed.searchParams.get('user');
+                    var p = parsed.searchParams.get('pass') || parsed.searchParams.get('password');
+                    if (!u) return null;
+                    code = u.trim().replace(/[^a-zA-Z0-9_@.-]/g, '');
+                    pass = p ? p.trim().replace(/[\r\n\t]/g, '') : code;
+                } catch (e) {
+                    return null;
+                }
+            } else {
+                if (!/^[a-zA-Z0-9_@.-]{3,48}$/.test(raw)) return null;
+                code = raw;
+                pass = raw;
+            }
+
+            if (!code || code.length < 3 || code.length > 48) return null;
+            return { code: code, pass: pass || code };
+        }
+
+        function onScanSuccess(decodedText) {
+            if (isRedirecting) return;
+
+            var creds = extractCredentials(decodedText);
+            if (!creds) {
+                document.getElementById('scannedCode').value = '';
+                setStatus('⚠️ Yeh Apna Wi-Fi voucher QR nahi hai. Sahi voucher scan karein.', 'err');
+                return;
+            }
+
+            isRedirecting = true;
+            playBeepAndVibrate();
+            document.getElementById('scannedCode').value = creds.code;
+            showPlaceholder('<div style="color:#2dd4bf; font-weight:800;">✅ Voucher Scanned!</div><div style="font-size:0.8rem; margin-top:4px;">Logging in to Apna Wi-Fi...</div>');
+            setStatus('✅ Voucher mil gaya! Automatically login ho raha hai...', 'ok');
+
+            stopCameraSafely(function() {
+                var targetUrl = 'http://apnawifi.net/login?voucher=' + encodeURIComponent(creds.code);
+                if (creds.pass !== creds.code) {
+                    targetUrl += '&pass=' + encodeURIComponent(creds.pass);
+                }
+                setTimeout(function() {
+                    window.location.replace(targetUrl);
+                }, 400);
+            });
+        }
+
+        window.addEventListener('load', function() {
+            startCamera();
+        });
     </script>
 </body>
 </html>
