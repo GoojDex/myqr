@@ -81,7 +81,7 @@
             background: #0f172a;
             border: 2px solid var(--primary);
             margin-bottom: 1rem;
-            min-height: 250px;
+            min-height: 240px;
         }
         #qr-reader {
             width: 100%;
@@ -97,7 +97,7 @@
             align-items: center;
             justify-content: center;
             background: #0f172a;
-            color: #94a3b8;
+            color: #cbd5e1;
             font-size: 0.88rem;
             padding: 1.5rem 1rem;
             line-height: 1.5;
@@ -107,7 +107,7 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.8rem;
         }
         .btn {
             width: 100%;
@@ -116,7 +116,7 @@
             border: none;
             padding: 0.92rem 1rem;
             border-radius: 12px;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             font-weight: 800;
             cursor: pointer;
             transition: all 0.25s;
@@ -126,10 +126,15 @@
             gap: 8px;
             text-decoration: none;
             box-shadow: 0 6px 18px rgba(20, 184, 166, 0.3);
+            margin-bottom: 0.7rem;
         }
         .btn:hover {
             transform: translateY(-1px);
             box-shadow: 0 8px 22px rgba(20, 184, 166, 0.45);
+        }
+        .btn-chrome {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
         }
         .btn-soft {
             background: #f8fafc;
@@ -159,7 +164,7 @@
             cursor: not-allowed;
         }
         .input-group {
-            margin-top: 0.9rem;
+            margin-top: 0.85rem;
             text-align: left;
         }
         .input-group label {
@@ -187,7 +192,7 @@
             padding: 0.7rem 0.9rem;
             border-radius: 10px;
             font-weight: 700;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             display: none;
             line-height: 1.4;
         }
@@ -228,7 +233,7 @@
     <div class="scanner-box">
         <div class="brand-pill">⚡ APNA WI-FI QR LOGIN</div>
         <h2>Scan Voucher QR</h2>
-        <p class="subtitle">Voucher QR ko camera ke saamne rakhein ya gallery se photo chunein</p>
+        <p class="subtitle">Voucher QR ko camera ke saamne rakhein ya photo/gallery se scan karein</p>
 
         <div class="reader-wrap">
             <div id="qr-reader"></div>
@@ -238,8 +243,20 @@
             </div>
         </div>
 
-        <button type="button" class="btn" id="start-qr-btn" onclick="startCamera()" style="display:none; margin-bottom: 0.8rem;">
-            <span>📷</span> Open Camera
+        <!-- Shown automatically on Android when Captive Portal blocks live camera -->
+        <a id="open-chrome-btn"
+           href="intent://goojdex.github.io/myqr#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fgoojdex.github.io%2Fmyqr;end"
+           class="btn btn-chrome"
+           style="display:none;">
+            <span>🌐</span> Open in Chrome (Live Camera)
+        </a>
+
+        <button type="button" class="btn" id="photo-scan-btn" onclick="document.getElementById('qr-camera-input').click()" style="display:none;">
+            <span>📸</span> Photo Click Se Scan Karein
+        </button>
+
+        <button type="button" class="btn" id="start-qr-btn" onclick="startCamera()" style="display:none;">
+            <span>📷</span> Retry Live Camera
         </button>
 
         <div class="action-row">
@@ -250,7 +267,9 @@
                 🖼️ Gallery QR
             </button>
         </div>
-        <input type="file" id="qr-file-input" accept="image/*" style="display:none" onchange="scanFromGallery(event)">
+
+        <input type="file" id="qr-camera-input" accept="image/*" capture="environment" style="display:none" onchange="scanFromImage(event)">
+        <input type="file" id="qr-file-input" accept="image/*" style="display:none" onchange="scanFromImage(event)">
 
         <div class="input-group">
             <label for="scannedCode">Scanned Voucher Code</label>
@@ -268,6 +287,7 @@
         var html5QrCode = null;
         var isTorchOn = false;
         var isRedirecting = false;
+        var isAndroid = /android/i.test(navigator.userAgent || '');
 
         function setStatus(msg, type) {
             var el = document.getElementById('statusText');
@@ -404,18 +424,37 @@
         }
 
         function showCameraError() {
-            showPlaceholder('<div>⚠️ Camera access nahi mila.</div><div style="font-size:0.78rem; margin-top:4px;">Chrome mein kholein ya niche <b>Gallery QR</b> use karein.</div>');
-            var startBtn = document.getElementById('start-qr-btn');
-            if (startBtn) startBtn.style.display = 'flex';
-            setStatus('Camera start karne ke liye "Open Camera" dabayein ya Gallery QR chunein.', 'info');
+            var chromeBtn = document.getElementById('open-chrome-btn');
+            var photoBtn = document.getElementById('photo-scan-btn');
+            var retryBtn = document.getElementById('start-qr-btn');
+
+            if (isAndroid) {
+                showPlaceholder('<div>⚠️ Wi-Fi Sign-in popup mein live camera blocked hota hai.</div><div style="font-size:0.78rem; margin-top:6px;">Niche <b>Open in Chrome</b> dabayein ya <b>Photo / Gallery</b> se scan karein.</div>');
+                if (chromeBtn) chromeBtn.style.display = 'flex';
+            } else {
+                showPlaceholder('<div>⚠️ Camera access nahi mila.</div><div style="font-size:0.78rem; margin-top:6px;">Safari/Chrome mein <b>apnawifi.net</b> kholein ya <b>Photo / Gallery</b> use karein.</div>');
+            }
+            if (photoBtn) photoBtn.style.display = 'flex';
+            if (retryBtn) retryBtn.style.display = 'flex';
+            setStatus('Live camera ke liye "Open in Chrome" tap karein, ya Photo/Gallery se QR scan karein.', 'info');
         }
 
         function startCamera() {
             if (isRedirecting) return;
-            var startBtn = document.getElementById('start-qr-btn');
+            var chromeBtn = document.getElementById('open-chrome-btn');
+            var photoBtn = document.getElementById('photo-scan-btn');
+            var retryBtn = document.getElementById('start-qr-btn');
+            if (chromeBtn) chromeBtn.style.display = 'none';
+            if (photoBtn) photoBtn.style.display = 'none';
+            if (retryBtn) retryBtn.style.display = 'none';
+
             showPlaceholder('<div>📷 Camera start ho raha hai...</div>');
-            if (startBtn) startBtn.style.display = 'none';
             document.getElementById('statusText').style.display = 'none';
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showCameraError();
+                return;
+            }
 
             var scanner = ensureScannerInstance();
             var config = getScanConfig();
@@ -442,24 +481,88 @@
                 });
         }
 
-        function scanFromGallery(event) {
+        function resizeImageForScan(file, callback) {
+            try {
+                var img = new Image();
+                var objUrl = URL.createObjectURL(file);
+                img.onload = function() {
+                    URL.revokeObjectURL(objUrl);
+                    var maxDim = 1200;
+                    var w = img.width;
+                    var h = img.height;
+                    if (w <= maxDim && h <= maxDim) {
+                        callback(file);
+                        return;
+                    }
+                    var ratio = Math.min(maxDim / w, maxDim / h);
+                    var canvas = document.createElement('canvas');
+                    canvas.width = Math.round(w * ratio);
+                    canvas.height = Math.round(h * ratio);
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    if (canvas.toBlob) {
+                        canvas.toBlob(function(blob) {
+                            if (blob) {
+                                try {
+                                    callback(new File([blob], 'qr.jpg', { type: 'image/jpeg' }));
+                                    return;
+                                } catch (e) {}
+                            }
+                            callback(file);
+                        }, 'image/jpeg', 0.9);
+                    } else {
+                        callback(file);
+                    }
+                };
+                img.onerror = function() {
+                    URL.revokeObjectURL(objUrl);
+                    callback(file);
+                };
+                img.src = objUrl;
+            } catch (e) {
+                callback(file);
+            }
+        }
+
+        function scanFromImage(event) {
             var file = event.target.files && event.target.files[0];
             if (!file) return;
             event.target.value = '';
             setStatus('🔍 Photo se QR padha ja raha hai...', 'info');
             showPlaceholder('<div>🔍 Photo scan ho rahi hai...</div>');
 
+            var onPhotoFail = function() {
+                showPlaceholder('<div>🖼️ Clear QR nahi mila.</div><div style="font-size:0.78rem; margin-top:4px;">QR ko close-up mein clear photo khinchein ya Chrome mein live scan karein.</div>');
+                setStatus('❌ Photo mein clear QR code nahi mila. Dobara try karein.', 'err');
+                if (isAndroid) {
+                    var cb = document.getElementById('open-chrome-btn');
+                    if (cb) cb.style.display = 'flex';
+                }
+                var pb = document.getElementById('photo-scan-btn');
+                if (pb) pb.style.display = 'flex';
+                var rb = document.getElementById('start-qr-btn');
+                if (rb) rb.style.display = 'flex';
+            };
+
             stopCameraSafely(function() {
                 var scanner = ensureScannerInstance();
-                scanner.scanFile(file, false)
-                    .then(function(decodedText) {
-                        onScanSuccess(decodedText);
-                    })
-                    .catch(function() {
-                        showPlaceholder('<div>🖼️ Koi QR nahi mila.</div><div style="font-size:0.78rem; margin-top:4px;">Clear screenshot chunein ya camera se scan karein.</div>');
-                        setStatus('❌ Is photo mein clear QR code nahi mila. Dusri photo chunein ya camera se scan karein.', 'err');
-                        document.getElementById('start-qr-btn').style.display = 'flex';
-                    });
+                resizeImageForScan(file, function(targetFile) {
+                    scanner.scanFile(targetFile, false)
+                        .then(function(decodedText) {
+                            onScanSuccess(decodedText);
+                        })
+                        .catch(function() {
+                            if (targetFile !== file) {
+                                scanner.scanFile(file, false)
+                                    .then(function(decodedText) {
+                                        onScanSuccess(decodedText);
+                                    })
+                                    .catch(onPhotoFail);
+                            } else {
+                                onPhotoFail();
+                            }
+                        });
+                });
             });
         }
 
